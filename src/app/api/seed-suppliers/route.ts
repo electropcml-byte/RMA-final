@@ -1,0 +1,110 @@
+import { prisma } from '@/lib/prisma';
+import { NextResponse } from 'next/server';
+
+const suppliers = [
+    { code: '3', name: 'STYLUS' },
+    { code: '5', name: 'CEVEN' },
+    { code: '6', name: 'NEW BYTES' },
+    { code: '13', name: 'FREE' },
+    { code: '17', name: 'NEWTREE' },
+    { code: '20', name: 'PC ARTS' },
+    { code: '26', name: 'POLYTECH' },
+    { code: '27', name: 'MAXI PERU' },
+    { code: '53', name: 'INTERMACO' },
+    { code: '62', name: 'FAG SISTEMS' },
+    { code: '73', name: 'INTERMACO' },
+    { code: '76', name: 'PC RETAIL' },
+    { code: '94', name: 'Y2K COMPUTERS' },
+    { code: '98', name: 'SENTEY' },
+    { code: '102', name: 'GRUPO NUCLEO' },
+    { code: '107', name: 'ASHIR' },
+    { code: '130', name: 'DATA SOFT' },
+    { code: '132', name: 'AS INFORMATICA' },
+    { code: '136', name: 'CHOCHI' },
+    { code: '140', name: 'BRB' },
+    { code: '149', name: 'IN HAND' },
+    { code: '158', name: 'HARD EXPRESS' },
+    { code: '160', name: 'MORMIA' },
+    { code: '162', name: 'LAVALLE 2032 / EUROHARD' },
+    { code: '163', name: 'GUSTAVO EXT' },
+    { code: '171', name: 'JOSE MARIA' },
+    { code: '181', name: 'ELECTRONIKSA' },
+    { code: '182', name: 'FULL HARD' },
+    { code: '183', name: 'MARIANO' },
+    { code: '190', name: 'CAMBIO ALAN' },
+    { code: '192', name: 'ELECTRO CGM' },
+    { code: '193', name: 'SOLUCEL' },
+    { code: '195', name: 'HDC' },
+    { code: '197', name: 'FEDE JOVEN' },
+    { code: '202', name: 'SOLUCION BOX' },
+    { code: '203', name: 'EX JORGE LUMI' },
+    { code: '204', name: 'EUGENIO' },
+    { code: '205', name: 'PABLO MIAMI' },
+    { code: '206', name: 'SMV ELECTRONICA' },
+    { code: '207', name: 'ELIT' },
+    { code: '208', name: 'EAGUGEL' },
+    { code: '209', name: 'JOSE MARIA' },
+    { code: '210', name: 'ADRIAN MARTIN' },
+    { code: '211', name: 'CHINO ESTEBAN' },
+    { code: '212', name: 'PC ARTS' },
+    { code: '213', name: 'MARKRAM' },
+    { code: '214', name: 'RADIAC SOLUCIONES' },
+    { code: '215', name: 'JULIO' },
+    { code: '216', name: 'SUPORT PRO TRADING S.A' },
+    { code: '217', name: 'TATIANA' },
+    { code: '218', name: 'PEPE' },
+    { code: '219', name: 'GIGABYTE' },
+    { code: '220', name: 'NISUTA' },
+    { code: '221', name: 'FIXON' },
+    { code: '222', name: 'XELLERS' },
+    { code: '223', name: 'ALE-CHOCHI' },
+    { code: '230', name: '4KRC' },
+    { code: '234', name: 'MUNDO FIX' },
+    { code: '240', name: 'AMELIA MARIA' },
+    { code: '241', name: 'JAVIER' },
+    { code: '242', name: 'SAMSUNG' },
+    { code: '245', name: 'CRITERIOS INFORMATICOS' },
+    { code: '247', name: 'REP TEC' },
+    { code: '260', name: 'DINAMO' },
+    { code: '264', name: 'EXPARTA' },
+    { code: '267', name: 'BAREGUER' },
+    { code: '268', name: 'MI PC STORE' },
+    { code: '269', name: 'CORCISA' },
+    { code: '291', name: 'BLACK' },
+    { code: '297', name: 'SCI SRL' },
+    { code: '298', name: 'NOVATECH' },
+    { code: '299', name: 'INTEGRADOS' },
+    { code: '300', name: 'CLAUDIO REY' },
+    { code: '302', name: 'SEAGATE' },
+    { code: '304', name: 'WESTERN DIGITAL' },
+    { code: '308', name: 'COMPU TOOLS' },
+    { code: '317', name: 'DISTECNA' },
+    { code: '324', name: 'AMD' },
+    { code: '330', name: 'GASTON LAVALLE' },
+    { code: '331', name: 'LEANVAL' },
+    { code: '332', name: 'AMERICAN GAMING' },
+    { code: '333', name: 'TRANSNATIONAL' },
+    { code: '334', name: 'JUAN CARLOS' },
+    { code: '335', name: 'LATAMLY' },
+    { code: '336', name: 'MSI' },
+];
+
+export async function GET() {
+    try {
+        let createdCount = 0;
+        for (const s of suppliers) {
+            await prisma.supplier.upsert({
+                where: { code: s.code },
+                update: { name: s.name }, // Update name in case it changed
+                create: {
+                    code: s.code,
+                    name: s.name,
+                },
+            });
+            createdCount++;
+        }
+        return NextResponse.json({ message: `Seeded ${createdCount} suppliers successfully.` });
+    } catch (error) {
+        return NextResponse.json({ error: String(error) }, { status: 500 });
+    }
+}

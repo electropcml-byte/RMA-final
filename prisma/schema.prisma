@@ -1,0 +1,101 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Store {
+  id    Int     @id @default(autoincrement())
+  code  String  @unique // e.g., "490"
+  name  String  // e.g., "ELECTROPC"
+  rmas  RMA[]
+}
+
+model Supplier {
+  id            Int          @id @default(autoincrement())
+  code          String       @unique // Internal Code (e.g. "3", "53")
+  name          String       // Can be duplicate (e.g. INTERMACO)
+  
+  // Contact Info (Flattened)
+  email         String?
+  phone         String?
+  whatsapp      String?
+  address       String?
+  
+  // Process Info
+  warrantyInfo  String?      // Process description
+  documentation String?      // Requirements (Web form, etc.)
+  avgTime       Int?         // Average days to resolve
+
+  rmas          RMA[]
+  creditNotes   CreditNote[]
+}
+
+model CreditNote {
+  id              String   @id @default(cuid())
+  amount          Float
+  originalInvoice String?
+  date            DateTime @default(now())
+  
+  supplierId      Int
+  supplier        Supplier @relation(fields: [supplierId], references: [id])
+  
+  rmaId           String?  @unique
+  rma             RMA?     @relation(fields: [rmaId], references: [id])
+}
+
+model RMA {
+  id               String       @id @default(cuid())
+  
+  // Origin
+  type             String       @default("CUSTOMER") // CUSTOMER, STORE
+  storeId          Int
+  store            Store        @relation(fields: [storeId], references: [id])
+  
+  // Customer Info (only if type == CUSTOMER)
+  customerName     String?
+  customerContact  String?
+  
+  // Product Data
+  supplierId       Int?
+  supplier         Supplier?    @relation(fields: [supplierId], references: [id])
+  productName      String
+  serialNumber     String?
+  faultDescription String
+  purchaseDate     DateTime?
+  invoiceNumber    String?
+  legalEntity      String?      // e.g. "Empresa A"
+  
+  // Status & Resolution
+  // Valid States: INGRESADO, EN_REVISION, ENVIADO_PROVEEDOR, ESPERANDO_RESOLUCION, 
+  // CAMBIO_APROBADO, REPARACION_APROBADA, NC_EMITIDA, PRODUCTO_RECIBIDO, ENTREGADO_CLIENTE, CERRADO
+  status           String       @default("INGRESADO") 
+  
+  resolution       String?      // EXCHANGE, REPAIR, CREDIT_NOTE
+  resolutionDate   DateTime?
+  sentDate         DateTime?
+  
+  replacementSpec  String?      // e.g. "SSD Netac -> SSD Patriot"
+  replacementSn    String?      // New SN
+  
+  creditNote       CreditNote?
+  
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  
+  events           RMAEvent[]
+}
+
+model RMAEvent {
+  id          String   @id @default(cuid())
+  rmaId       String
+  rma         RMA      @relation(fields: [rmaId], references: [id], onDelete: Cascade)
+  description String
+  date        DateTime @default(now())
+}
